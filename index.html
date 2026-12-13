@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b14">
+<meta name="description" content="Orbit Focus - a calm brain-focus game. Find the numbers in order while the rings keep turning.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orbit Focus">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Orbit Focus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+  <div class="home-wrap">
+    <svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" stroke="#ff5c7a" stroke-width="4" stroke-linecap="round" stroke-dasharray="120 56" transform="rotate(-90 32 32)"/>
+      <g class="spin a"><circle cx="32" cy="32" r="19" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><circle cx="46.5" cy="19.8" r="4" fill="#ff5c7a"/></g>
+      <g class="spin b"><circle cx="32" cy="32" r="10" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><circle cx="24.3" cy="38.4" r="3" fill="#fff"/></g>
+      <circle cx="32" cy="32" r="2.5" fill="#fff"/>
+    </svg>
+    <h1>Orbit Focus</h1>
+    <p class="tag">Rings keep turning. Find the numbers in order before the time runs out.</p>
+  </div>
+  <div class="home-foot">
+    <button class="btn primary" id="startBtn">Start</button>
+    <button class="btn ghost" id="installBtn" hidden>Install app</button>
+    <small>Works offline once installed</small>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <header class="bar">
+    <button class="icon-btn" id="backBtn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="count"><b id="count">0/40</b><span>found</span></div>
+    <button class="icon-btn" id="sndBtn" aria-label="Sound">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="slash" d="M4 4l16 16"/></svg>
+    </button>
+  </header>
+  <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+  <footer class="timer-wrap"><div class="timer" id="timer">1:30</div></footer>
+</section>
+
+<!-- SETUP SHEET -->
+<div class="overlay sheet-o" id="setup">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Game setup">
+    <div class="sheet-h">
+      <h2>Game setup</h2>
+      <button class="icon-btn sm" id="setupClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <div class="grp">
+      <div class="lbl"><span>Time</span></div>
+      <div class="chips" id="timeChips">
+        <button class="chip" data-time="30">30s</button>
+        <button class="chip" data-time="60">60s</button>
+        <button class="chip" data-time="90">90s</button>
+        <button class="chip" data-time="120">120s</button>
+        <button class="chip" data-time="180">180s</button>
+      </div>
+      <label class="field"><input id="inTime" type="text" inputmode="numeric" maxlength="4" aria-label="Custom time in seconds"><span>seconds</span></label>
+    </div>
+
+    <div class="grp">
+      <div class="lbl"><span>Numbers on the board</span></div>
+      <div class="range">
+        <label class="field"><small>From</small><input id="inFrom" type="text" inputmode="numeric" maxlength="3"></label>
+        <i></i>
+        <label class="field"><small>To</small><input id="inTo" type="text" inputmode="numeric" maxlength="3"></label>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="lbl"><span>Numbers to find in order</span></div>
+      <div class="chips" id="countChips">
+        <button class="chip" data-count="10">10</button>
+        <button class="chip" data-count="20">20</button>
+        <button class="chip" data-count="30">30</button>
+        <button class="chip" data-count="40">40</button>
+        <button class="chip" data-count="all">All</button>
+      </div>
+      <label class="field"><input id="inCount" type="text" inputmode="numeric" maxlength="3" aria-label="How many numbers to find"><span>numbers</span></label>
+    </div>
+
+    <div class="grp">
+      <div class="lbl"><span>Rotation speed</span></div>
+      <div class="seg" id="speedSeg">
+        <button data-speed="0">Off</button>
+        <button data-speed="0.5">Slow</button>
+        <button data-speed="1">Normal</button>
+        <button data-speed="1.6">Fast</button>
+      </div>
+    </div>
+
+    <div class="grp rows">
+      <label class="row"><span>Sound</span><input type="checkbox" id="tSound" class="sw"></label>
+      <label class="row"><span>Vibration</span><input type="checkbox" id="tHaptic" class="sw"></label>
+    </div>
+
+    <p class="hint" id="hint"></p>
+
+    <div class="sheet-f">
+      <button class="btn primary" id="goBtn">Start game</button>
+      <button class="link" id="resetBtn">Reset to default</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div class="overlay center" id="pause">
+  <div class="card">
+    <h3>Paused</h3>
+    <p>Your time is on hold.</p>
+    <button class="btn primary" id="resumeBtn">Resume</button>
+    <button class="link" id="quitBtn">Quit to home</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="overlay center light" id="result">
+  <div class="card">
+    <div class="r-icon" id="rIcon"></div>
+    <h3 id="rTitle"></h3>
+    <p id="rSub"></p>
+    <button class="btn primary" id="againBtn">Play again</button>
+    <button class="btn ghost" id="changeBtn">Change setup</button>
+    <button class="link" id="homeBtn">Home</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
